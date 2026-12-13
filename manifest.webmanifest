@@ -1,0 +1,20 @@
+{
+  "name": "NUMI — Mascota virtual",
+  "short_name": "NUMI",
+  "description": "Prototipo interactivo de comportamiento de NUMI.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1020",
+  "theme_color": "#11152a",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
