@@ -1,1 +1,31 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 
+// Sustituye Maven Central por un espejo público para evitar HTTP 429.
+def numiMavenMirror = 'https://maven.aliyun.com/repository/central'
+def numiRewriteRepository = { repository ->
+    if (repository instanceof MavenArtifactRepository) {
+        def currentUrl = repository.url.toString().replaceAll('/+$', '')
+        if (currentUrl == 'https://repo.maven.apache.org/maven2' ||
+            currentUrl == 'https://repo1.maven.org/maven2') {
+            repository.setUrl(numiMavenMirror)
+        }
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all { repository ->
+        numiRewriteRepository(repository)
+    }
+    settings.dependencyResolutionManagement.repositories.all { repository ->
+        numiRewriteRepository(repository)
+    }
+}
+
+gradle.beforeProject { project ->
+    project.repositories.whenObjectAdded { repository ->
+        numiRewriteRepository(repository)
+    }
+    project.repositories.all { repository ->
+        numiRewriteRepository(repository)
+    }
+}
