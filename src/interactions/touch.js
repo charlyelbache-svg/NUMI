@@ -1,48 +1,99 @@
 export function attachTouchInteractions(numi) {
-  const {character,stage,wrap}=numi.elements;
-  let drag=null; let lastBodyTap=0;
-  character.addEventListener('pointerdown',(event)=>{
+  const { character, stage, wrap } = numi.elements;
+  let drag = null;
+  let lastBodyTap = 0;
+  let gazeTimer = null;
+
+  function zoneFromPoint(event) {
+    const rect = character.getBoundingClientRect();
+    const relativeY = (event.clientY - rect.top) / Math.max(rect.height, 1);
+    // La cabeza ocupa aproximadamente los dos tercios superiores del diseño.
+    return relativeY < 0.67 ? 'head' : 'body';
+  }
+
+  function clearGaze() {
+    clearTimeout(gazeTimer);
+    wrap.style.setProperty('--gaze-tilt', '0deg');
+    wrap.style.setProperty('--gaze-shift', '0px');
+  }
+
+  character.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     event.preventDefault();
-    const zone=event.target.closest('[data-zone]')?.dataset.zone||'body';
-    drag={x:event.clientX,y:event.clientY,zone,moved:false};
-    try{character.setPointerCapture(event.pointerId);}catch{}
+    const zone = zoneFromPoint(event);
+    drag = { x: event.clientX, y: event.clientY, zone, moved: false };
+    try { character.setPointerCapture(event.pointerId); } catch { /* Algunos WebViews no admiten captura. */ }
   });
-  character.addEventListener('pointermove',(event)=>{
-    if(!drag)return;
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if(Math.abs(dx)+Math.abs(dy)>10)drag.moved=true;
-    if(!drag.moved)return;
-    if(drag.zone==='head'){
-      const rect=stage.getBoundingClientRect();
-      const relative=Math.max(-12,Math.min(12,(event.clientX-(rect.left+rect.width/2))/12));
-      character.style.setProperty('--eye-look',`${relative}px`);
-      character.querySelectorAll('.pupil').forEach(p=>p.setAttribute('transform',`translate(${relative*.35},0)`));
-    }else if(numi.state.lying||numi.state.dead){
-      wrap.style.translate=`${Math.max(-45,Math.min(45,dx*.35))}px ${Math.min(0,dy*.25)}px`;
+
+  character.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 10) drag.moved = true;
+    if (!drag.moved) return;
+
+    if (drag.zone === 'head' && !numi.state.lying && !numi.state.dead) {
+      const tilt = Math.max(-5, Math.min(5, dx * 0.07));
+      const shift = Math.max(-8, Math.min(8, dx * 0.12));
+      wrap.style.setProperty('--gaze-tilt', `${tilt}deg`);
+      wrap.style.setProperty('--gaze-shift', `${shift}px`);
+    } else if (numi.state.lying || numi.state.dead) {
+      wrap.style.translate = `${Math.max(-55, Math.min(55, dx * 0.35))}px ${Math.min(0, dy * 0.22)}px`;
     }
   });
-  function finish(event){
-    if(!drag)return;const d=drag;drag=null;
-    character.querySelectorAll('.pupil').forEach(p=>p.removeAttribute('transform'));
-    character.style.removeProperty('--eye-look');wrap.style.translate='';
-    if(d.moved){
-      if(numi.state.lying||numi.state.dead)numi.lift();
-      else if(Math.abs(event.clientX-d.x)>45||Math.abs(event.clientY-d.y)>45)numi.push();
-      else if(d.zone==='head')numi.pet();
+
+  function finish(event) {
+    if (!drag) return;
+    const current = drag;
+    drag = null;
+    clearGaze();
+    wrap.style.translate = '';
+
+    if (current.moved) {
+      if (numi.state.lying || numi.state.dead) {
+        numi.lift();
+      } else if (current.zone === 'head') {
+        numi.pet();
+      } else if (Math.abs(event.clientX - current.x) > 48 || Math.abs(event.clientY - current.y) > 48) {
+        numi.push();
+      }
       return;
     }
-    if(d.zone==='head')numi.pet();
-    else {const now=Date.now();if(now-lastBodyTap<650){lastBodyTap=0;numi.tickle();}else{lastBodyTap=now;numi.poke();}}
-    numi.ripple(event.clientX,event.clientY);
+
+    if (current.zone === 'head') {
+      numi.pet();
+    } else {
+      const now = Date.now();
+      if (now - lastBodyTap < 650) {
+        lastBodyTap = 0;
+        numi.tickle();
+      } else {
+        lastBodyTap = now;
+        numi.poke();
+      }
+    }
+    numi.ripple(event.clientX, event.clientY);
   }
-  character.addEventListener('pointerup',finish);
-  character.addEventListener('pointercancel',()=>{drag=null;wrap.style.translate='';});
-  stage.addEventListener('pointerdown',(event)=>{
-    if(event.target===stage||event.target.classList.contains('stage-glow')||event.target.classList.contains('ambient')){
-      const rect=stage.getBoundingClientRect();const look=Math.max(-10,Math.min(10,(event.clientX-rect.left-rect.width/2)/10));
-      character.querySelectorAll('.pupil').forEach(p=>p.setAttribute('transform',`translate(${look*.35},0)`));
-      setTimeout(()=>character.querySelectorAll('.pupil').forEach(p=>p.removeAttribute('transform')),900);
+
+  character.addEventListener('pointerup', finish);
+  character.addEventListener('pointercancel', () => {
+    drag = null;
+    wrap.style.translate = '';
+    clearGaze();
+  });
+
+  stage.addEventListener('pointerdown', (event) => {
+    if (event.target === stage || event.target.classList.contains('stage-light') || event.target.classList.contains('ambient')) {
+      const rect = stage.getBoundingClientRect();
+      const direction = (event.clientX - rect.left - rect.width / 2) / Math.max(rect.width, 1);
+      const tilt = Math.max(-3, Math.min(3, direction * 7));
+      wrap.style.setProperty('--gaze-tilt', `${tilt}deg`);
+      clearTimeout(gazeTimer);
+      gazeTimer = setTimeout(clearGaze, 850);
     }
   });
-  document.addEventListener('contextmenu',event=>{if(event.target.closest('.stage'))event.preventDefault();});
+
+  document.addEventListener('contextmenu', (event) => {
+    if (event.target.closest('.stage')) event.preventDefault();
+  });
 }
