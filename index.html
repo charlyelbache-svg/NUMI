@@ -3,97 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#11152a">
-  <meta name="description" content="NUMI 0.1 — prototipo de mascota virtual interactiva.">
+  <meta name="theme-color" content="#d8f4e8">
+  <meta name="description" content="NUMI: una pequeña mascota virtual que reacciona al tacto y al movimiento.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/styles.css">
-  <title>NUMI — Prototipo 0.1</title>
+  <title>NUMI</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-lockup">
-        <div class="brand-mark">N</div>
-        <div>
-          <div class="brand-name">NUMI</div>
-          <div class="brand-subtitle">un pequeño compañero</div>
-        </div>
-      </div>
-      <div class="version-pill"><span class="live-dot"></span> PROTOTIPO 0.1</div>
-    </header>
+    <main class="pet-screen" aria-label="NUMI, tu mascota virtual">
+      <section class="stage" id="stage" aria-label="Zona de juego con Numi">
+        <div class="stage-light stage-light-one"></div>
+        <div class="stage-light stage-light-two"></div>
+        <div class="ambient ambient-one"></div>
+        <div class="ambient ambient-two"></div>
+        <div class="ambient ambient-three"></div>
 
-    <main>
-      <section class="intro-row">
-        <div>
-          <p class="eyebrow">PRUEBA DE COMPORTAMIENTO</p>
-          <h1>¡Hola! Soy Numi <span class="wave">✦</span></h1>
-          <p class="intro-copy">Tócame, juega conmigo o quédate un ratito. Estoy aprendiendo a reaccionar.</p>
-        </div>
-      </section>
+        <button class="sensor-fab" id="sensorButton" type="button" aria-label="Activar sensores de movimiento" aria-pressed="false" title="Activar sensores de movimiento">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7.2" y="2.8" width="9.6" height="18.4" rx="2.4"></rect>
+            <path d="M10 5.7h4M10.5 18.2h3"></path>
+            <path class="motion-line" d="M3.3 8.2c-1.1 1.1-1.1 6.5 0 7.6M20.7 8.2c1.1 1.1 1.1 6.5 0 7.6"></path>
+          </svg>
+          <span class="sensor-indicator" id="sensorIndicator"></span>
+        </button>
 
-      <section class="pet-card" aria-label="Zona de interacción con Numi">
-        <div class="pet-card-top">
-          <div class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodLabel">Tranquilo</span></div>
-          <div class="scene-label"><span class="scene-sparkle">✧</span> MI RINCÓN</div>
+        <div class="stage-hint" id="stageHint">Tócame la cabecita ♡</div>
+
+        <div class="character-wrap" id="characterWrap">
+          <!-- La imagen de referencia limpia se carga desde assets/numi-character.png -->
         </div>
 
-        <div class="stage" id="stage">
-          <div class="stage-glow"></div>
-          <div class="ambient ambient-one"></div>
-          <div class="ambient ambient-two"></div>
-          <div class="stage-hint" id="stageHint">Prueba a acariciarme la cabeza</div>
-          <div class="character-wrap" id="characterWrap">
-            <!-- SVG provisional de Numi cargado desde assets/numi.svg -->
-          </div>
-          <div class="floor-line"></div>
-          <div class="interaction-ripple" id="ripple"></div>
+        <div class="floor-shadow" aria-hidden="true"></div>
+        <div class="interaction-ripple" id="ripple" aria-hidden="true"></div>
+
+        <div class="status-line" role="status" aria-live="polite">
+          <span class="status-icon" id="statusIcon" aria-hidden="true">♡</span>
+          <span id="statusText">¡Hola! Me alegra que estés aquí.</span>
         </div>
 
-        <div class="status-line"><span class="status-icon" id="statusIcon">✦</span><span id="statusText" aria-live="polite">Estoy aquí. ¿Qué hacemos?</span></div>
-        <div class="touch-tip">También puedes tocarme directamente: cabeza para acariciar, cuerpo para jugar y arrastrarme para moverme.</div>
-      </section>
-
-      <section class="controls-section">
-        <div class="section-heading"><div><p class="eyebrow">JUEGA CONMIGO</p><h2>Prueba una reacción</h2></div><span class="section-count">01 / 03</span></div>
-        <div class="action-grid">
-          <button class="action-button" data-action="pet"><span class="action-icon pink">♡</span><span><b>Acariciar</b><small>Le encanta</small></span></button>
-          <button class="action-button" data-action="tickle"><span class="action-icon yellow">⌁</span><span><b>Cosquillas</b><small>¡No puedo parar!</small></span></button>
-          <button class="action-button" data-action="poke"><span class="action-icon coral">☝</span><span><b>Golpecito</b><small>Protesta un poco</small></span></button>
-          <button class="action-button" data-action="push"><span class="action-icon blue">↗</span><span><b>Empujar</b><small>Pierde el equilibrio</small></span></button>
-          <button class="action-button" data-action="toy"><span class="action-icon purple">✧</span><span><b>Juguete sorpresa</b><small>¡Se hace el muerto!</small></span></button>
-          <button class="action-button" data-action="softshake"><span class="action-icon mint">≈</span><span><b>Sacudir suave</b><small>Un pequeño mareo</small></span></button>
-          <button class="action-button" data-action="shake"><span class="action-icon coral">〰</span><span><b>Sacudir fuerte</b><small>¡Qué vueltas!</small></span></button>
-          <button class="action-button" data-action="dance"><span class="action-icon yellow">♫</span><span><b>Hacerlo bailar</b><small>¡Fiesta!</small></span></button>
+        <div class="sensor-status sr-only" id="sensorStatus">Sensores desactivados</div>
+        <div class="sr-only" aria-live="polite">
+          <span id="moodLabel">Tranquilo</span>
+          <span id="moodDot"></span>
         </div>
-      </section>
-
-      <section class="controls-section secondary-section">
-        <div class="section-heading"><div><p class="eyebrow">SU PEQUEÑO MUNDO</p><h2>Déjalo ser Numi</h2></div><span class="section-count">02 / 03</span></div>
-        <div class="secondary-grid">
-          <button class="secondary-button" data-action="sleep"><span>☾</span><b>Dormir</b><small>Bosteza y sueña</small></button>
-          <button class="secondary-button" data-action="wake"><span>☀</span><b>Despertar</b><small>¡Buenos días!</small></button>
-          <button class="secondary-button" data-action="laugh"><span>☺</span><b>Hacer reír</b><small>Ataque de risa</small></button>
-          <button class="secondary-button" data-action="sneeze"><span>✿</span><b>Estornudo</b><small>¡Achís!</small></button>
-          <button class="secondary-button" data-action="hiccup"><span>♡</span><b>Hipo</b><small>¡Hip! ¡Hip!</small></button>
-          <button class="secondary-button" data-action="idle"><span>· · ·</span><b>Un ratito solo</b><small>Que se entretenga</small></button>
-        </div>
-      </section>
-
-      <section class="sensor-card">
-        <div class="sensor-copy"><p class="eyebrow">SENSORES DEL TELÉFONO</p><h2>¿Y si movemos el móvil?</h2><p id="sensorDescription">Activa los sensores para probar la inclinación y la sacudida real. En algunos navegadores se necesita HTTPS.</p></div>
-        <button class="sensor-button" id="sensorButton">Activar sensores</button>
-        <div class="sensor-readout"><span class="sensor-indicator" id="sensorIndicator"></span><span id="sensorStatus">Sensores sin activar</span></div>
-        <div class="sensor-fallback"><span>También puedes probarlos aquí:</span><button data-action="tilt">Inclinar</button><button data-action="shake">Sacudir</button></div>
-      </section>
-
-      <section class="memory-strip">
-        <div class="memory-icon">♡</div><div><b>NUMI recuerda cómo se siente</b><p>Sus emociones cambian temporalmente según lo que hagas. Un mimo puede reconciliarlo después de una travesura.</p></div>
       </section>
     </main>
-
-    <footer><span>NUMI · PROTOTIPO INTERACTIVO 0.1</span><span>Hecho para jugar y probar</span></footer>
   </div>
   <script type="module" src="./src/main.js"></script>
 </body>
