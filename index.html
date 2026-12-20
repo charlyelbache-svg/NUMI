@@ -51,6 +51,19 @@
           <span id="moodDot"></span>
         </div>
       </section>
+
+      <button class="assistant-fab" id="assistantButton" type="button" aria-label="Abrir asistente de NUMI" title="Hablar con NUMI">♡</button>
+      <section class="assistant-panel" id="assistantPanel" aria-label="Asistente de NUMI" hidden>
+        <header class="assistant-header"><div><strong>NUMI</strong><small>Tu asistente personal</small></div><button id="closeAssistant" class="panel-close" aria-label="Cerrar">×</button></header>
+        <nav class="assistant-tabs" aria-label="Secciones"><button data-tab="chat" class="active">Hablar</button><button data-tab="calendar">Agenda</button><button data-tab="tasks">Tareas</button><button data-tab="notes">Notas</button><button data-tab="expenses">Gastos</button></nav>
+        <div class="assistant-content">
+          <section class="tab-view" data-view="chat"><div class="assistant-greeting" id="assistantReply">¡Hola! Puedo guardar notas, eventos, recordatorios y gastos. También puedes dictarme una orden si tu Android lo permite.</div><form id="commandForm" class="command-form"><input id="commandInput" autocomplete="off" placeholder="Ej.: Recuérdame llamar mañana" aria-label="Escribe una orden"><button type="button" id="voiceButton" aria-label="Dictar orden">🎙</button><button type="submit">Enviar</button></form><p class="privacy-hint">Los registros se guardan en este dispositivo. La IA online se conectará en una fase posterior.</p></section>
+          <section class="tab-view" data-view="calendar" hidden><h3>Agenda</h3><form id="eventForm" class="data-form"><input name="title" required placeholder="Nombre del evento"><input name="date" type="date" required><input name="time" type="time"><button>Guardar evento</button></form><div id="eventList" class="record-list"></div></section>
+          <section class="tab-view" data-view="tasks" hidden><h3>Recordatorios</h3><form id="taskForm" class="data-form"><input name="title" required placeholder="¿Qué no debo olvidar?"><input name="dueDate" type="date"><button>Guardar recordatorio</button></form><div id="taskList" class="record-list"></div></section>
+          <section class="tab-view" data-view="notes" hidden><h3>Notas</h3><form id="noteForm" class="data-form"><textarea name="text" required placeholder="Escribe una nota..."></textarea><button>Guardar nota</button></form><div id="noteList" class="record-list"></div></section>
+          <section class="tab-view" data-view="expenses" hidden><h3>Registro de gastos</h3><form id="expenseForm" class="data-form"><input name="description" required placeholder="Concepto"><input name="amount" type="number" min="0.01" step="0.01" required placeholder="Cantidad"><select name="currency"><option>USD</option><option>EUR</option><option>CUP</option></select><button>Registrar gasto</button></form><div id="expenseList" class="record-list"></div></section>
+        </div>
+      </section>
     </main>
   </div>
   <script type="module" src="./src/main.js"></script>
