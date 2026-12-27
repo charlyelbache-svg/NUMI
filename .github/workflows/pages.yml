@@ -42,6 +42,9 @@ jobs:
       - name: Instalar dependencias de NUMI
         run: npm install --no-audit --no-fund --prefer-offline
 
+      - name: Ejecutar pruebas del núcleo
+        run: npm test
+
       - name: Preparar archivos web
         run: npm run prepare:web
 
@@ -50,6 +53,9 @@ jobs:
           if [ ! -d android ]; then
             npx cap add android
           fi
+
+      - name: Configurar permisos nativos de notificaciones
+        run: node scripts/patch-android.mjs
 
       - name: Sincronizar NUMI con Android
         run: npx cap sync android
@@ -82,7 +88,7 @@ jobs:
       - name: Publicar APK descargable
         uses: actions/upload-artifact@v7
         with:
-          name: NUMI-0.1-debug-APK
+          name: NUMI-0.4-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
