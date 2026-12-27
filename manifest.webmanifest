@@ -1,7 +1,7 @@
 {
   "name": "NUMI — Mascota virtual",
   "short_name": "NUMI",
-  "description": "Una pequeña mascota virtual que reacciona al tacto y al movimiento.",
+  "description": "Mascota virtual y asistente personal híbrido, con agenda, notas y recordatorios locales.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

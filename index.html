@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#d8f4e8">
-  <meta name="description" content="NUMI: una pequeña mascota virtual que reacciona al tacto y al movimiento.">
+  <meta name="description" content="NUMI: mascota virtual y asistente personal híbrido, con herramientas locales y memoria bajo tu control.">
+  <meta name="numi-ai-endpoint" content="">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/styles.css">
@@ -16,52 +17,103 @@
   <div class="app-shell">
     <main class="pet-screen" aria-label="NUMI, tu mascota virtual">
       <section class="stage" id="stage" aria-label="Zona de juego con Numi">
-        <div class="stage-light stage-light-one"></div>
-        <div class="stage-light stage-light-two"></div>
-        <div class="ambient ambient-one"></div>
-        <div class="ambient ambient-two"></div>
-        <div class="ambient ambient-three"></div>
-
+        <div class="stage-light stage-light-one"></div><div class="stage-light stage-light-two"></div>
+        <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
         <button class="sensor-fab" id="sensorButton" type="button" aria-label="Activar sensores de movimiento" aria-pressed="false" title="Activar sensores de movimiento">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="7.2" y="2.8" width="9.6" height="18.4" rx="2.4"></rect>
-            <path d="M10 5.7h4M10.5 18.2h3"></path>
-            <path class="motion-line" d="M3.3 8.2c-1.1 1.1-1.1 6.5 0 7.6M20.7 8.2c1.1 1.1 1.1 6.5 0 7.6"></path>
-          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.2" y="2.8" width="9.6" height="18.4" rx="2.4"></rect><path d="M10 5.7h4M10.5 18.2h3"></path><path class="motion-line" d="M3.3 8.2c-1.1 1.1-1.1 6.5 0 7.6M20.7 8.2c1.1 1.1 1.1 6.5 0 7.6"></path></svg>
           <span class="sensor-indicator" id="sensorIndicator"></span>
         </button>
-
         <div class="stage-hint" id="stageHint">Tócame la cabecita ♡</div>
-
-        <div class="character-wrap" id="characterWrap">
-          <!-- La imagen de referencia limpia se carga desde assets/numi-character.png -->
-        </div>
-
-        <div class="floor-shadow" aria-hidden="true"></div>
-        <div class="interaction-ripple" id="ripple" aria-hidden="true"></div>
-
-        <div class="status-line" role="status" aria-live="polite">
-          <span class="status-icon" id="statusIcon" aria-hidden="true">♡</span>
-          <span id="statusText">¡Hola! Me alegra que estés aquí.</span>
-        </div>
-
+        <div class="character-wrap" id="characterWrap"></div>
+        <div class="floor-shadow" aria-hidden="true"></div><div class="interaction-ripple" id="ripple" aria-hidden="true"></div>
+        <div class="status-line" role="status" aria-live="polite"><span class="status-icon" id="statusIcon" aria-hidden="true">♡</span><span id="statusText">¡Hola! Me alegra que estés aquí.</span></div>
         <div class="sensor-status sr-only" id="sensorStatus">Sensores desactivados</div>
-        <div class="sr-only" aria-live="polite">
-          <span id="moodLabel">Tranquilo</span>
-          <span id="moodDot"></span>
-        </div>
+        <div class="sr-only" aria-live="polite"><span id="moodLabel">Tranquilo</span><span id="moodDot"></span></div>
       </section>
 
       <button class="assistant-fab" id="assistantButton" type="button" aria-label="Abrir asistente de NUMI" title="Hablar con NUMI">♡</button>
-      <section class="assistant-panel" id="assistantPanel" aria-label="Asistente de NUMI" hidden>
-        <header class="assistant-header"><div><strong>NUMI</strong><small>Tu asistente personal</small></div><button id="closeAssistant" class="panel-close" aria-label="Cerrar">×</button></header>
-        <nav class="assistant-tabs" aria-label="Secciones"><button data-tab="chat" class="active">Hablar</button><button data-tab="calendar">Agenda</button><button data-tab="tasks">Tareas</button><button data-tab="notes">Notas</button><button data-tab="expenses">Gastos</button></nav>
+      <section class="assistant-panel" id="assistantPanel" aria-label="Asistente personal de NUMI" hidden>
+        <header class="assistant-header">
+          <div><strong>NUMI</strong><small id="assistantSubtitle">Tu asistente personal · modo híbrido</small></div>
+          <div class="header-actions"><span class="connection-indicator" id="connectionIndicator" title="Modo local">● Local</span><button id="closeAssistant" class="panel-close" type="button" aria-label="Cerrar">×</button></div>
+        </header>
+        <nav class="assistant-tabs" aria-label="Secciones del asistente">
+          <button data-tab="home" class="active" type="button">Inicio</button><button data-tab="chat" type="button">Hablar</button><button data-tab="calendar" type="button">Agenda</button><button data-tab="tasks" type="button">Tareas</button><button data-tab="notes" type="button">Notas</button><button data-tab="money" type="button">Dinero</button><button data-tab="shopping" type="button">Compras</button><button data-tab="habits" type="button">Hábitos</button><button data-tab="goals" type="button">Metas</button><button data-tab="memories" type="button">Memoria</button><button data-tab="journal" type="button">Diario</button><button data-tab="settings" type="button">Ajustes</button>
+        </nav>
         <div class="assistant-content">
-          <section class="tab-view" data-view="chat"><div class="assistant-greeting" id="assistantReply">¡Hola! Puedo guardar notas, eventos, recordatorios y gastos. También puedes dictarme una orden si tu Android lo permite.</div><form id="commandForm" class="command-form"><input id="commandInput" autocomplete="off" placeholder="Ej.: Recuérdame llamar mañana" aria-label="Escribe una orden"><button type="button" id="voiceButton" aria-label="Dictar orden">🎙</button><button type="submit">Enviar</button></form><p class="privacy-hint">Los registros se guardan en este dispositivo. La IA online se conectará en una fase posterior.</p></section>
-          <section class="tab-view" data-view="calendar" hidden><h3>Agenda</h3><form id="eventForm" class="data-form"><input name="title" required placeholder="Nombre del evento"><input name="date" type="date" required><input name="time" type="time"><button>Guardar evento</button></form><div id="eventList" class="record-list"></div></section>
-          <section class="tab-view" data-view="tasks" hidden><h3>Recordatorios</h3><form id="taskForm" class="data-form"><input name="title" required placeholder="¿Qué no debo olvidar?"><input name="dueDate" type="date"><button>Guardar recordatorio</button></form><div id="taskList" class="record-list"></div></section>
-          <section class="tab-view" data-view="notes" hidden><h3>Notas</h3><form id="noteForm" class="data-form"><textarea name="text" required placeholder="Escribe una nota..."></textarea><button>Guardar nota</button></form><div id="noteList" class="record-list"></div></section>
-          <section class="tab-view" data-view="expenses" hidden><h3>Registro de gastos</h3><form id="expenseForm" class="data-form"><input name="description" required placeholder="Concepto"><input name="amount" type="number" min="0.01" step="0.01" required placeholder="Cantidad"><select name="currency"><option>USD</option><option>EUR</option><option>CUP</option></select><button>Registrar gasto</button></form><div id="expenseList" class="record-list"></div></section>
+          <section class="tab-view" data-view="home">
+            <div class="assistant-greeting"><strong>¡Hola! Soy NUMI.</strong><p>Mi agenda, notas, listas, hábitos, metas y finanzas funcionan localmente en este dispositivo. Puedo utilizar una IA online cuando configures un servicio seguro.</p></div>
+            <div class="dashboard-grid">
+              <article class="dashboard-card"><small>Eventos próximos</small><strong id="dashEvents">0</strong></article>
+              <article class="dashboard-card"><small>Tareas pendientes</small><strong id="dashTasks">0</strong></article>
+              <article class="dashboard-card"><small>Compras pendientes</small><strong id="dashShopping">0</strong></article>
+              <article class="dashboard-card"><small>Objetivos activos</small><strong id="dashGoals">0</strong></article>
+            </div>
+            <h3>Tu día</h3><div id="todaySummary" class="record-list"></div>
+            <button class="primary-wide" id="openChatFromHome" type="button">Hablar con NUMI</button>
+          </section>
+
+          <section class="tab-view" data-view="chat" hidden>
+            <div class="chat-toolbar"><span>Conversación</span><button id="clearChatButton" class="text-action" type="button">Limpiar historial</button></div>
+            <div class="chat-history" id="chatHistory" aria-live="polite"></div>
+            <form id="commandForm" class="command-form"><input id="commandInput" autocomplete="off" placeholder="Escribe o dicta una orden..." aria-label="Mensaje para NUMI"><button type="button" id="voiceButton" aria-label="Dictar mensaje" title="Dictar">🎙</button><button type="submit">Enviar</button></form>
+            <div class="chat-options"><button type="button" data-quick="¿Qué tengo hoy?">Mi día</button><button type="button" data-quick="Muéstrame mis tareas pendientes">Tareas</button><button type="button" data-quick="Ayuda">Ayuda</button><button type="button" id="speakLastButton">🔊 Leer respuesta</button></div>
+            <p class="privacy-hint">Tus registros personales se guardan en el dispositivo. Solo se envía texto al servicio online cuando está configurado; los datos personales adicionales requieren activar su permiso en Ajustes.</p>
+          </section>
+
+          <section class="tab-view" data-view="calendar" hidden>
+            <h3>Agenda y calendario</h3>
+            <form id="eventForm" class="data-form"><input name="title" required maxlength="140" placeholder="Nombre del evento"><div class="form-row"><input name="date" type="date" required><input name="time" type="time"></div><input name="location" placeholder="Lugar (opcional)"><textarea name="details" placeholder="Detalles (opcional)"></textarea><select name="repeat"><option value="none">No repetir</option><option value="daily">Cada día</option><option value="weekly">Cada semana</option><option value="monthly">Cada mes</option><option value="yearly">Cada año</option></select><button>Guardar evento</button></form>
+            <div id="eventList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="tasks" hidden>
+            <h3>Tareas y recordatorios</h3>
+            <form id="taskForm" class="data-form"><input name="title" required maxlength="220" placeholder="¿Qué no debo olvidar?"><div class="form-row"><input name="dueDate" type="date"><input name="dueTime" type="time"></div><select name="priority"><option value="normal">Prioridad normal</option><option value="high">Prioridad alta</option><option value="low">Prioridad baja</option></select><button>Guardar tarea</button></form>
+            <div class="filter-row"><button type="button" class="filter-button active" data-task-filter="pending">Pendientes</button><button type="button" class="filter-button" data-task-filter="all">Todas</button><button type="button" class="filter-button" data-task-filter="done">Completadas</button></div><div id="taskList" class="record-list"></div><h4>Alarmas de NUMI</h4><div id="alarmList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="notes" hidden>
+            <h3>Notas</h3><form id="noteForm" class="data-form"><input name="title" placeholder="Título (opcional)"><textarea name="text" required placeholder="Escribe una idea, dirección o información que quieras guardar..."></textarea><select name="category"><option value="general">General</option><option value="personal">Personal</option><option value="trabajo">Trabajo</option><option value="ideas">Ideas</option></select><button>Guardar nota</button></form><div id="noteList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="money" hidden>
+            <h3>Control de dinero</h3><div class="money-summary" id="moneySummary"></div>
+            <div class="form-card"><h4>Registrar gasto</h4><form id="expenseForm" class="data-form"><input name="description" required placeholder="¿En qué gastaste?"><div class="form-row"><input name="amount" type="number" min="0.01" step="0.01" required placeholder="Cantidad"><select name="currency"><option>USD</option><option>EUR</option><option>CUP</option></select></div><input name="date" type="date"><input name="category" placeholder="Categoría"><button>Registrar gasto</button></form></div>
+            <div class="form-card"><h4>Registrar ingreso</h4><form id="incomeForm" class="data-form"><input name="description" required placeholder="Origen del ingreso"><div class="form-row"><input name="amount" type="number" min="0.01" step="0.01" required placeholder="Cantidad"><select name="currency"><option>USD</option><option>EUR</option><option>CUP</option></select></div><input name="date" type="date"><input name="category" placeholder="Categoría"><button>Registrar ingreso</button></form></div>
+            <h4>Movimientos recientes</h4><div id="expenseList" class="record-list"></div><div id="incomeList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="shopping" hidden>
+            <h3>Lista de compras</h3><form id="shoppingForm" class="data-form"><input name="name" required placeholder="Producto que necesitas"><div class="form-row"><input name="quantity" placeholder="Cantidad"><input name="category" placeholder="Categoría"></div><button>Añadir a la lista</button></form><div id="shoppingList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="habits" hidden>
+            <h3>Hábitos</h3><form id="habitForm" class="data-form"><input name="title" required placeholder="Ej.: Caminar 30 minutos"><select name="frequency"><option value="daily">Todos los días</option><option value="weekly">Cada semana</option></select><button>Crear hábito</button></form><div id="habitList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="goals" hidden>
+            <h3>Metas y objetivos</h3><form id="goalForm" class="data-form"><input name="title" required placeholder="¿Qué quieres conseguir?"><div class="form-row"><input name="targetDate" type="date"><input name="progress" type="number" min="0" max="100" value="0" placeholder="Progreso %"></div><textarea name="details" placeholder="Pasos o detalles para conseguirlo"></textarea><button>Guardar objetivo</button></form><div id="goalList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="memories" hidden>
+            <h3>Memoria personal</h3><p class="section-description">Guarda solo lo que quieras que NUMI recuerde a largo plazo. Puedes eliminar cualquier recuerdo.</p><form id="memoryForm" class="data-form"><textarea name="text" required placeholder="Ej.: Mi cumpleaños es el 12 de junio..."></textarea><input name="category" placeholder="Categoría (opcional)"><button>Guardar recuerdo</button></form><div id="memoryList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="journal" hidden>
+            <h3>Diario personal</h3><form id="journalForm" class="data-form"><textarea name="text" required placeholder="¿Cómo ha ido tu día? Escribe lo que quieras recordar..."></textarea><select name="mood"><option value="neutral">Estado de ánimo: normal</option><option value="happy">Contento</option><option value="sad">Triste</option><option value="stressed">Estresado</option><option value="excited">Emocionado</option></select><button>Guardar en mi diario</button></form><div id="journalList" class="record-list"></div>
+          </section>
+
+          <section class="tab-view" data-view="settings" hidden>
+            <h3>Ajustes, privacidad y copias</h3>
+            <label class="setting-row"><span><strong>NUMI puede leer sus respuestas</strong><small>Utiliza la voz disponible en Android o el navegador.</small></span><input id="voiceResponsesSetting" type="checkbox"></label>
+            <label class="setting-row"><span><strong>Permitir contexto personal a la IA online</strong><small>Si lo activas, podrá recibir agenda próxima, tareas pendientes y recuerdos para responder con contexto.</small></span><input id="onlineContextSetting" type="checkbox"></label>
+            <div class="privacy-card"><strong>Conexión IA</strong><p id="aiStatusText">La IA online no está configurada. La aplicación no contiene claves privadas.</p><form id="aiEndpointForm" class="data-form endpoint-form"><input id="aiEndpointInput" type="url" inputmode="url" placeholder="https://tu-servidor-seguro/numi/chat" aria-label="Dirección HTTPS del servicio de IA"><button>Guardar endpoint</button></form><small>Configura aquí la dirección HTTPS de tu backend. Nunca pongas una API key privada en la aplicación.</small></div>
+            <p id="notificationStatusText" class="privacy-hint">Las alarmas y recordatorios usan notificaciones locales en Android.</p><div class="backup-actions"><button id="exportBackupButton" type="button">Exportar copia de seguridad</button><button id="importBackupButton" type="button">Importar copia de seguridad</button><input id="importBackupInput" type="file" accept="application/json,.json" hidden></div>
+            <button id="clearConversationButton" class="secondary-wide" type="button">Borrar historial de conversación</button>
+            <button id="clearPersonalDataButton" class="danger-wide" type="button">Borrar todos mis datos personales</button>
+            <p class="privacy-hint">La copia de seguridad incluye registros y conversaciones. Guárdala en un lugar privado. NUMI no envía estos datos a ningún sitio por sí sola.</p>
+          </section>
         </div>
       </section>
     </main>
